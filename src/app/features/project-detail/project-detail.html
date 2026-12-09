@@ -5,6 +5,9 @@
     <app-project-form [project]="current" (done)="stopEditing()" />
   } @else {
     <h1 class="page-title project-title" [class]="tone()">{{ current.name }}</h1>
+    @if (current.archived) {
+      <p><span class="badge badge-todo">Projet archivé</span></p>
+    }
     @if (current.description) {
       <p>{{ current.description }}</p>
     }
@@ -17,14 +20,6 @@
       </button>
     }
   }
-
-  <div class="card detail-progress" [class]="tone()">
-    <app-progress
-      [done]="doneCount()"
-      [total]="totalCount()"
-      [label]="'Avancement de ' + current.name"
-    />
-  </div>
 
   <section aria-labelledby="tasks-title">
     <div class="section-header">
@@ -59,6 +54,9 @@
         </button>
         <button type="button" class="btn btn-small" (click)="cancelRemoval()">Annuler</button>
       } @else {
+        <button type="button" class="btn btn-small" (click)="toggleArchived(!current.archived)">
+          {{ current.archived ? 'Désarchiver le projet' : 'Archiver le projet' }}
+        </button>
         <button type="button" class="btn btn-danger btn-small" (click)="askRemoval()">
           Supprimer le projet
         </button>

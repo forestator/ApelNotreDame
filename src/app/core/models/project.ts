@@ -6,6 +6,8 @@ export interface Project {
   description: string;
   color?: Tone;
   dueDate: string | null;
+  // Absent = actif : les projets existants n'ont rien à migrer.
+  archived?: boolean;
 }
 
 export type NewProject = Omit<Project, 'id'>;

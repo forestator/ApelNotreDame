@@ -89,19 +89,6 @@
       }
 
       <span class="task-footer-end">
-        <button
-          type="button"
-          class="task-link"
-          [attr.aria-expanded]="commentsOpen()"
-          [attr.aria-controls]="commentsId"
-          (click)="toggleComments()"
-        >
-          💬 Commentaires
-          @if (task().commentCount) {
-            <span>({{ task().commentCount }})</span>
-          }
-          <span class="visually-hidden">de la tâche {{ task().title }}</span>
-        </button>
         @if (canManage()) {
           <button
             type="button"
@@ -140,12 +127,6 @@
             <button type="button" class="btn btn-danger btn-small" (click)="askRemoval()">Supprimer</button>
           }
         </div>
-      </div>
-    }
-
-    @if (commentsOpen()) {
-      <div [id]="commentsId">
-        <app-task-comments [taskId]="task().id" [canModerate]="canManage()" />
       </div>
     }
   </article>

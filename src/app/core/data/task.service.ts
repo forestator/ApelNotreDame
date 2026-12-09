@@ -4,14 +4,13 @@ import {
   addDoc,
   collection,
   collectionData,
+  deleteDoc,
   deleteField,
   doc,
   Firestore,
-  getDocs,
   query,
   updateDoc,
   where,
-  writeBatch,
 } from '@angular/fire/firestore';
 import { Observable, tap } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -64,12 +63,7 @@ export class TaskService {
     return updateDoc(doc(this.firestore, `tasks/${taskId}`), { [`participants.${uid}`]: deleteField() });
   }
 
-  /** Les commentaires sont une sous-collection : Firestore ne les supprime pas avec la tâche. */
-  async remove(taskId: string): Promise<void> {
-    const comments = await getDocs(collection(this.firestore, `tasks/${taskId}/comments`));
-    const batch = writeBatch(this.firestore);
-    comments.forEach((comment) => batch.delete(comment.ref));
-    batch.delete(doc(this.firestore, `tasks/${taskId}`));
-    await batch.commit();
+  remove(taskId: string): Promise<void> {
+    return deleteDoc(doc(this.firestore, `tasks/${taskId}`));
   }
 }

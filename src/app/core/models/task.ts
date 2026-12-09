@@ -21,11 +21,9 @@ export interface Task {
   // Nom de l'ensemble de créneaux auquel appartient la tâche (ex. « Père Noël et mascottes »).
   // Absent sur les anciennes tâches : elles restent affichées seules, rien n'est à migrer.
   activity?: string;
-  // Nombre de commentaires, tenu à jour à chaque ajout ou suppression.
-  commentCount?: number;
 }
 
-export type NewTask = Omit<Task, 'id' | 'commentCount'>;
+export type NewTask = Omit<Task, 'id'>;
 
 export function headcount(task: Task): number {
   return Object.keys(task.participants ?? {}).length + (task.extraPeople ?? 0);

@@ -10,12 +10,11 @@ import { longDayLabel, todayIso } from '../../core/utils/calendar-math';
 import { formatTime } from '../../core/utils/french-time';
 import { uniqueId } from '../../core/utils/unique-id';
 import { Avatar } from '../avatar/avatar';
-import { TaskComments } from '../task-comments/task-comments';
 import { TaskForm } from '../task-form/task-form';
 
 @Component({
   selector: 'app-task-item',
-  imports: [Avatar, RouterLink, TaskComments, TaskForm],
+  imports: [Avatar, RouterLink, TaskForm],
   templateUrl: './task-item.html',
   styleUrl: './task-item.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,11 +32,9 @@ export class TaskItem {
   readonly registrationToggled = output<void>();
 
   protected readonly menuId = uniqueId('task-menu');
-  protected readonly commentsId = uniqueId('task-comments');
   protected readonly projects = inject(ProjectService).projects;
   protected readonly editing = signal(false);
   protected readonly manageOpen = signal(false);
-  protected readonly commentsOpen = signal(false);
   protected readonly confirmingRemoval = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -121,10 +118,6 @@ export class TaskItem {
   protected toggleManage(): void {
     this.manageOpen.update((open) => !open);
     this.confirmingRemoval.set(false);
-  }
-
-  protected toggleComments(): void {
-    this.commentsOpen.update((open) => !open);
   }
 
   protected startEditing(): void {

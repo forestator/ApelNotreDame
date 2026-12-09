@@ -43,7 +43,7 @@ export class Calendar {
   private readonly now = new Date();
   protected readonly todayIso = toIso(this.now.getFullYear(), this.now.getMonth(), this.now.getDate());
   protected readonly weekdays = WEEKDAYS;
-  protected readonly projects = this.projectService.projects;
+  protected readonly projects = this.projectService.active;
   protected readonly loading = computed(() => !this.taskService.loaded() || !this.projectService.loaded());
 
   protected readonly adding = signal(false);
@@ -78,7 +78,7 @@ export class Calendar {
       });
 
     const projectEvents = this.projectService
-      .projects()
+      .active()
       .filter((project) => project.dueDate)
       .map<CalendarEvent>((project) => ({
         id: `project-${project.id}`,

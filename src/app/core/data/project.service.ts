@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   addDoc,
@@ -37,6 +37,9 @@ export class ProjectService {
     { initialValue: [] },
   );
 
+  readonly active = computed(() => this.projects().filter((project) => !project.archived));
+  readonly archived = computed(() => this.projects().filter((project) => project.archived));
+
   project$(id: string): Observable<Project | undefined> {
     return this.auth.whenApproved(
       () => docData(doc(this.firestore, `projects/${id}`), { idField: 'id' }) as Observable<Project | undefined>,
@@ -52,14 +55,15 @@ export class ProjectService {
     return updateDoc(doc(this.firestore, `projects/${id}`), changes);
   }
 
-  /** Supprime aussi les tâches du projet (et leurs commentaires) : une tâche vit toujours dans un projet. */
+  /** Un projet archivé quitte les listes courantes mais garde ses tâches ; on peut le désarchiver. */
+  setArchived(id: string, archived: boolean): Promise<void> {
+    return this.update(id, { archived });
+  }
+
+  /** Supprime aussi les tâches du projet : une tâche vit toujours dans un projet. */
   async remove(id: string): Promise<void> {
     const tasks = await getDocs(query(collection(this.firestore, 'tasks'), where('projectId', '==', id)));
-    const comments = await Promise.all(
-      tasks.docs.map((task) => getDocs(collection(this.firestore, `tasks/${task.id}/comments`))),
-    );
     const batch = writeBatch(this.firestore);
-    comments.forEach((snapshot) => snapshot.forEach((comment) => batch.delete(comment.ref)));
     tasks.forEach((task) => batch.delete(task.ref));
     batch.delete(doc(this.firestore, `projects/${id}`));
     await batch.commit();

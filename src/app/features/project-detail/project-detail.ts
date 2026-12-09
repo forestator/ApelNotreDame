@@ -6,11 +6,10 @@ import { map, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ProjectService } from '../../core/data/project.service';
 import { TaskService } from '../../core/data/task.service';
-import { compareByWhen, isFull } from '../../core/models/task';
+import { compareByWhen } from '../../core/models/task';
 import { toneClass } from '../../core/models/tone';
 import { Loader } from '../../shared/loader/loader';
 import { Modal } from '../../shared/modal/modal';
-import { Progress } from '../../shared/progress/progress';
 import { ProjectForm } from '../../shared/project-form/project-form';
 import { TaskForm } from '../../shared/task-form/task-form';
 import { TaskList } from '../../shared/task-list/task-list';
@@ -21,7 +20,6 @@ import { TaskList } from '../../shared/task-list/task-list';
     DatePipe,
     Loader,
     Modal,
-    Progress,
     ProjectForm,
     RouterLink,
     TaskForm,
@@ -63,12 +61,6 @@ export class ProjectDetail {
   protected readonly tone = computed(() => toneClass(this.project()?.color));
   protected readonly tasks = computed(() => [...(this.projectTasks() ?? [])].sort(compareByWhen));
 
-  private readonly withTarget = computed(() =>
-    (this.projectTasks() ?? []).filter((task) => (task.needed ?? 0) > 0),
-  );
-  protected readonly doneCount = computed(() => this.withTarget().filter(isFull).length);
-  protected readonly totalCount = computed(() => this.withTarget().length);
-
   protected startAdding(activity?: string): void {
     this.addingToActivity.set(activity);
     this.adding.set(true);
@@ -84,6 +76,14 @@ export class ProjectDetail {
 
   protected stopEditing(): void {
     this.editing.set(false);
+  }
+
+  protected async toggleArchived(archived: boolean): Promise<void> {
+    try {
+      await this.projectService.setArchived(this.id(), archived);
+    } catch {
+      this.error.set("Le projet n'a pas pu être archivé.");
+    }
   }
 
   protected askRemoval(): void {

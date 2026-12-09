@@ -1,6 +1,6 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Projets</h1>
+    <h1 class="page-title">{{ showArchived() ? 'Projets archivés' : 'Projets' }}</h1>
     <p class="page-subtitle">Chaque projet regroupe ses tâches : montage, stands, créneaux à pourvoir…</p>
   </div>
   @if (isAdmin()) {
@@ -26,12 +26,19 @@
           }
           {{ card.count }} tâche(s)
         </p>
-        <app-progress [done]="card.done" [total]="card.total" [label]="'Avancement de ' + card.project.name" />
       </li>
     }
   </ul>
 } @else {
-  <p class="empty-state">Aucun projet pour le moment.</p>
+  <p class="empty-state">{{ showArchived() ? 'Aucun projet archivé.' : 'Aucun projet pour le moment.' }}</p>
+}
+
+@if (archivedCount()) {
+  <p class="archive-toggle">
+    <button type="button" class="btn btn-small" [attr.aria-pressed]="showArchived()" (click)="toggleArchived()">
+      {{ showArchived() ? '← Projets en cours' : 'Voir les projets archivés (' + archivedCount() + ')' }}
+    </button>
+  </p>
 }
 
 @if (adding()) {

@@ -63,6 +63,8 @@ export function appStubs(options: { tasks?: Task[]; projects?: Project[]; member
   const projectService = {
     loaded: signal(options.loaded ?? true),
     projects: signal(projects),
+    active: computed(() => projects.filter((project) => !project.archived)),
+    archived: computed(() => projects.filter((project) => project.archived)),
     project$: (id: string) => of(projects.find((project) => project.id === id)),
   };
   const memberService = {

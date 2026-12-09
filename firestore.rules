@@ -67,10 +67,6 @@ service cloud.firestore {
         // Un admin ou le créateur modifie tout (titre, date, effectif, inscrits…).
         isAdmin()
         || (isApproved() && resource.data.createdBy == request.auth.uid)
-        // Tout membre approuvé peut commenter : seul le compteur de commentaires bouge, d'un cran.
-        || (isApproved()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
-          && math.abs(request.resource.data.commentCount - resource.data.get('commentCount', 0)) == 1)
         // Tout membre approuvé peut s'inscrire ou se désinscrire, sous son propre nom, et rien d'autre.
         || (isApproved()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants'])
@@ -79,24 +75,6 @@ service cloud.firestore {
             || request.resource.data.participants[request.auth.uid] == member().displayName));
 
       allow delete: if isAdmin() || (isApproved() && resource.data.createdBy == request.auth.uid);
-
-      match /comments/{commentId} {
-        allow read: if isApproved();
-        allow create: if isApproved()
-          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'text', 'createdAt'])
-          && request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.authorName == member().displayName
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 2000
-          && request.resource.data.createdAt == request.time;
-        // L'auteur retire son commentaire ; un admin ou le créateur de la tâche peuvent aussi le faire
-        // (modération, et suppression de la tâche elle-même).
-        allow delete: if isAdmin()
-          || (isApproved()
-            && (resource.data.authorUid == request.auth.uid
-              || get(/databases/$(database)/documents/tasks/$(taskId)).data.createdBy == request.auth.uid));
-      }
     }
   }
 }
