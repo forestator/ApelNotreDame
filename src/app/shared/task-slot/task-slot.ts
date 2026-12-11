@@ -13,12 +13,10 @@ import { TaskService } from '../../core/data/task.service';
 import { headcount, isFull, missingPeople, Task } from '../../core/models/task';
 import { longDayLabel, todayIso } from '../../core/utils/calendar-math';
 import { formatTime } from '../../core/utils/french-time';
-import { GuestAdder } from '../guest-adder/guest-adder';
 
 /** Une ligne compacte par créneau, pour voir d'un coup d'œil ce qui est rempli dans une activité. */
 @Component({
   selector: 'app-task-slot',
-  imports: [GuestAdder],
   templateUrl: './task-slot.html',
   styleUrl: './task-slot.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

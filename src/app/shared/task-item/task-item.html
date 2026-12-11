@@ -77,10 +77,6 @@
       <p class="error-message" role="alert">{{ message }}</p>
     }
 
-    @if (!isPast()) {
-      <app-guest-adder [taskId]="task().id" [taskTitle]="task().title" />
-    }
-
     <div class="task-footer">
       @if (!isPast()) {
         <button
@@ -130,6 +126,7 @@
             </select>
           </label>
         }
+        <app-guest-adder [taskId]="task().id" [taskTitle]="task().title" />
         <div class="task-menu-actions">
           <button type="button" class="btn btn-small" (click)="startEditing()">✏️ Modifier</button>
           @if (confirmingRemoval()) {

@@ -41,10 +41,6 @@
     </button>
   }
 
-  @if (!isPast()) {
-    <span class="slot-guest"><app-guest-adder [taskId]="task().id" [taskTitle]="task().title" /></span>
-  }
-
   @if (error(); as message) {
     <p class="error-message slot-error" role="alert">{{ message }}</p>
   }
