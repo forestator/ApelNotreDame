@@ -1,0 +1,26 @@
+@if (open()) {
+  <form class="guest-form" [formGroup]="form" (ngSubmit)="submit()">
+    <label class="guest-label" [for]="inputId">Nom de la personne extérieure</label>
+    <div class="guest-row">
+      <input
+        [id]="inputId"
+        class="field-control guest-input"
+        type="text"
+        formControlName="name"
+        maxlength="60"
+        autocomplete="off"
+        placeholder="Prénom Nom"
+      />
+      <button type="submit" class="btn btn-primary btn-small" [disabled]="busy() || form.invalid">Ajouter</button>
+      <button type="button" class="btn btn-small" (click)="toggle()">Annuler</button>
+    </div>
+    @if (error(); as message) {
+      <p class="error-message" role="alert">{{ message }}</p>
+    }
+  </form>
+} @else {
+  <button type="button" class="btn btn-small" aria-expanded="false" (click)="toggle()">
+    + Invité extérieur
+    <span class="visually-hidden">pour {{ taskTitle() }}</span>
+  </button>
+}

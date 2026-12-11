@@ -67,6 +67,11 @@ service cloud.firestore {
         // Un admin ou le créateur modifie tout (titre, date, effectif, inscrits…).
         isAdmin()
         || (isApproved() && resource.data.createdBy == request.auth.uid)
+        // Tout membre approuvé peut ajouter ou retirer une personne extérieure à l'APEL, et rien d'autre.
+        || (isApproved()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guests'])
+          && request.resource.data.guests is map
+          && request.resource.data.guests.size() <= 100)
         // Tout membre approuvé peut s'inscrire ou se désinscrire, sous son propre nom, et rien d'autre.
         || (isApproved()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants'])

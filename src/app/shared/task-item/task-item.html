@@ -41,7 +41,7 @@
         </div>
       }
 
-      @if (people().length || extraPeople()) {
+      @if (people().length || guests().length || extraPeople()) {
         <ul class="task-people-list">
           @for (person of people(); track person.uid) {
             <li class="task-person">
@@ -55,6 +55,15 @@
               }
             </li>
           }
+          @for (guest of guests(); track guest.id) {
+            <li class="task-person task-person-extra">
+              {{ guest.name }} <span class="muted">(invité)</span>
+              <button type="button" class="task-person-remove" (click)="removeGuest(guest.id)">
+                <span aria-hidden="true">×</span
+                ><span class="visually-hidden">Retirer {{ guest.name }} de la liste</span>
+              </button>
+            </li>
+          }
           @if (extraPeople()) {
             <li class="task-person task-person-extra">+ {{ extraPeople() }} prévu(s) hors application</li>
           }
@@ -66,6 +75,10 @@
 
     @if (error(); as message) {
       <p class="error-message" role="alert">{{ message }}</p>
+    }
+
+    @if (!isPast()) {
+      <app-guest-adder [taskId]="task().id" [taskTitle]="task().title" />
     }
 
     <div class="task-footer">

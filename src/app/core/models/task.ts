@@ -17,6 +17,8 @@ export interface Task {
   extraPeople: number;
   // Inscrits : uid → nom.
   participants: Record<string, string>;
+  // Personnes extérieures à l'APEL, ajoutées par un membre : identifiant aléatoire → nom. Absent sur les anciennes tâches.
+  guests?: Record<string, string>;
   createdBy: string;
   // Nom de l'ensemble de créneaux auquel appartient la tâche (ex. « Père Noël et mascottes »).
   // Absent sur les anciennes tâches : elles restent affichées seules, rien n'est à migrer.
@@ -26,7 +28,7 @@ export interface Task {
 export type NewTask = Omit<Task, 'id'>;
 
 export function headcount(task: Task): number {
-  return Object.keys(task.participants ?? {}).length + (task.extraPeople ?? 0);
+  return Object.keys(task.participants ?? {}).length + Object.keys(task.guests ?? {}).length + (task.extraPeople ?? 0);
 }
 
 export function missingPeople(task: Task): number {

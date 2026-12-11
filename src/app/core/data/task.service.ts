@@ -63,6 +63,14 @@ export class TaskService {
     return updateDoc(doc(this.firestore, `tasks/${taskId}`), { [`participants.${uid}`]: deleteField() });
   }
 
+  addGuest(taskId: string, name: string): Promise<void> {
+    return updateDoc(doc(this.firestore, `tasks/${taskId}`), { [`guests.${crypto.randomUUID()}`]: name });
+  }
+
+  removeGuest(taskId: string, guestId: string): Promise<void> {
+    return updateDoc(doc(this.firestore, `tasks/${taskId}`), { [`guests.${guestId}`]: deleteField() });
+  }
+
   remove(taskId: string): Promise<void> {
     return deleteDoc(doc(this.firestore, `tasks/${taskId}`));
   }

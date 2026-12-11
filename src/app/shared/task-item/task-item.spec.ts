@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { appStubs, ME, makeProject, makeTask } from '../../../testing/stubs';
-import { addDays, todayIso } from '../../core/utils/calendar-math';
+import { addDays, longDayLabel, todayIso } from '../../core/utils/calendar-math';
 import { Task } from '../../core/models/task';
 import { TaskItem } from './task-item';
 
@@ -23,14 +23,20 @@ const upcoming = () => addDays(todayIso(), 4);
 describe('TaskItem', () => {
   it('montre la date, l\'heure, l\'effectif et ce qui manque', async () => {
     const { text } = await render(
-      makeTask({ date: '2026-11-07', time: '09:30', needed: 6, extraPeople: 3, participants: { 'mock-kevin': 'Kevin' } }),
+      makeTask({ date: upcoming(), time: '09:30', needed: 6, extraPeople: 3, participants: { 'mock-kevin': 'Kevin' } }),
     );
-    expect(text).toContain('Samedi 7 novembre');
+    expect(text).toContain(longDayLabel(upcoming()));
     expect(text).toContain('9h30');
     expect(text).toContain('4/6');
     expect(text).toContain('Il manque 2');
     expect(text).toContain('Kevin');
     expect(text).toContain('3 prévu(s) hors application');
+  });
+
+  it('compte les invités extérieurs dans l\'effectif et les affiche', async () => {
+    const { text } = await render(makeTask({ date: upcoming(), needed: 3, guests: { g1: 'Paul Martin' } }));
+    expect(text).toContain('1/3');
+    expect(text).toContain('Paul Martin');
   });
 
   it('indique « Complet » quand l\'effectif est atteint', async () => {

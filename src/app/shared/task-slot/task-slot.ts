@@ -13,10 +13,12 @@ import { TaskService } from '../../core/data/task.service';
 import { headcount, isFull, missingPeople, Task } from '../../core/models/task';
 import { longDayLabel, todayIso } from '../../core/utils/calendar-math';
 import { formatTime } from '../../core/utils/french-time';
+import { GuestAdder } from '../guest-adder/guest-adder';
 
 /** Une ligne compacte par créneau, pour voir d'un coup d'œil ce qui est rempli dans une activité. */
 @Component({
   selector: 'app-task-slot',
+  imports: [GuestAdder],
   templateUrl: './task-slot.html',
   styleUrl: './task-slot.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,8 +74,11 @@ export class TaskSlot {
     const names = Object.entries(this.task().participants ?? {})
       .map(([uid, storedName]) => profiles.get(uid)?.displayName ?? storedName)
       .sort((first, second) => first.localeCompare(second));
+    const guests = Object.values(this.task().guests ?? {})
+      .sort((first, second) => first.localeCompare(second))
+      .map((name) => `${name} (invité)`);
     const extra = this.task().extraPeople ?? 0;
-    return [...names, ...(extra ? [`+ ${extra} hors application`] : [])].join(', ');
+    return [...names, ...guests, ...(extra ? [`+ ${extra} hors application`] : [])].join(', ');
   });
 
   protected async toggleRegistration(): Promise<void> {

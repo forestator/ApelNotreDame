@@ -10,11 +10,12 @@ import { longDayLabel, todayIso } from '../../core/utils/calendar-math';
 import { formatTime } from '../../core/utils/french-time';
 import { uniqueId } from '../../core/utils/unique-id';
 import { Avatar } from '../avatar/avatar';
+import { GuestAdder } from '../guest-adder/guest-adder';
 import { TaskForm } from '../task-form/task-form';
 
 @Component({
   selector: 'app-task-item',
-  imports: [Avatar, RouterLink, TaskForm],
+  imports: [Avatar, GuestAdder, RouterLink, TaskForm],
   templateUrl: './task-item.html',
   styleUrl: './task-item.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,6 +87,12 @@ export class TaskItem {
       .sort((first, second) => first.name.localeCompare(second.name)),
   );
 
+  protected readonly guests = computed(() =>
+    Object.entries(this.task().guests ?? {})
+      .map(([id, name]) => ({ id, name }))
+      .sort((first, second) => first.name.localeCompare(second.name)),
+  );
+
   protected readonly addable = computed(() =>
     this.memberService.approved().filter((member) => !(member.uid in (this.task().participants ?? {}))),
   );
@@ -109,6 +116,10 @@ export class TaskItem {
 
   protected removePerson(uid: string): Promise<void> {
     return this.attempt(() => this.taskService.unregister(this.task().id, uid));
+  }
+
+  protected removeGuest(guestId: string): Promise<void> {
+    return this.attempt(() => this.taskService.removeGuest(this.task().id, guestId));
   }
 
   protected remove(): Promise<void> {

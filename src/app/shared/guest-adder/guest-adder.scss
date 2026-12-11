@@ -1,0 +1,25 @@
+@use '../../../styles/variables' as *;
+
+.guest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guest-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.guest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guest-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
